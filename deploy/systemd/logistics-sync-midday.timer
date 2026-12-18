@@ -1,0 +1,11 @@
+[Unit]
+Description=Run recent multi-provider logistics sync at 12:30
+
+[Timer]
+OnCalendar=*-*-* 12:30:00 Asia/Shanghai
+Persistent=true
+AccuracySec=1min
+Unit=logistics-sync-midday.service
+
+[Install]
+WantedBy=timers.target

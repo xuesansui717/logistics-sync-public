@@ -1,0 +1,15 @@
+[Unit]
+Description=Refresh Hengyuan session cookie before daily logistics sync
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=datasync
+Group=datasync
+WorkingDirectory=/opt/logistics-sync-db/current
+EnvironmentFile=/opt/logistics-sync-db/shared/.env
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/xvfb-run -a -s "-screen 0 1920x1080x24" /opt/logistics-sync-db/venv/bin/python -u /opt/logistics-sync-db/current/hengyuan_auto_login_playwright.py
+Nice=10
+TimeoutStartSec=10min

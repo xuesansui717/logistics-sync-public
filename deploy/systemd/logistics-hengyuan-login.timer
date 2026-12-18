@@ -1,0 +1,13 @@
+[Unit]
+Description=Refresh Hengyuan cookie before each daily logistics sync (07:30/12:00/16:30)
+
+[Timer]
+OnCalendar=*-*-* 07:10:00 Asia/Shanghai
+OnCalendar=*-*-* 11:40:00 Asia/Shanghai
+OnCalendar=*-*-* 16:10:00 Asia/Shanghai
+Persistent=true
+AccuracySec=1min
+Unit=logistics-hengyuan-login.service
+
+[Install]
+WantedBy=timers.target

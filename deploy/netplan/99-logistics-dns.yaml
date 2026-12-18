@@ -1,0 +1,15 @@
+# 生产同步服务器 eth0 DNS（2026-11-27 调整）
+# 阿里 AliDNS 223.5.5.5/223.6.6.6 对 www.agl.amazon.com（CNAME → frontier → cloudfront）
+# 实测约 70% 返回 NOERROR 但无 A 记录，Chromium 报 ERR_NAME_NOT_RESOLVED；
+# 空应答不算失败，systemd-resolved 不会切到备用服务器，所以主 DNS 必须换成稳定的。
+# 腾讯 DNSPod 119.29.29.29 / 百度 180.76.76.76 10/10 成功，且都能把 RDS 内网域名解析到 172.19.x。
+network:
+  version: 2
+  ethernets:
+    eth0:
+      dhcp4-overrides:
+        use-dns: false
+      nameservers:
+        addresses:
+          - 119.29.29.29
+          - 180.76.76.76

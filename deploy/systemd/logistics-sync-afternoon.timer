@@ -1,0 +1,11 @@
+[Unit]
+Description=Run recent multi-provider logistics sync at 16:30 Asia/Shanghai
+
+[Timer]
+OnCalendar=*-*-* 16:30:00 Asia/Shanghai
+Persistent=true
+AccuracySec=1min
+Unit=logistics-sync-afternoon.service
+
+[Install]
+WantedBy=timers.target

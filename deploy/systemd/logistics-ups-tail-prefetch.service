@@ -1,0 +1,35 @@
+[Unit]
+Description=Prefetch UPS tail tracking through Windows host
+After=network-online.target tailscaled.service
+Wants=network-online.target tailscaled.service
+OnFailure=company-ups-prefetch-alert.service
+StartLimitIntervalSec=8h
+StartLimitBurst=6
+
+[Service]
+Type=oneshot
+User=datasync
+Group=datasync
+WorkingDirectory=/opt/logistics-sync-db/current
+EnvironmentFile=/opt/logistics-sync-db/shared/.env
+EnvironmentFile=-/opt/shujuku/shared/.env
+Environment=PYTHONUNBUFFERED=1
+Environment=TAIL_WINDOWS_UPS_BATCH_SIZE=10
+Environment=TAIL_WINDOWS_UPS_REQUEST_DELAY_MIN=5
+Environment=TAIL_WINDOWS_UPS_REQUEST_DELAY_MAX=8
+Environment=TAIL_WINDOWS_UPS_BATCH_COOLDOWN_MIN=20
+Environment=TAIL_WINDOWS_UPS_BATCH_COOLDOWN_MAX=30
+Environment=TAIL_WINDOWS_SSH_CONTROL_PATH=/opt/logistics-sync-db/shared/ssh/ups-tail-%C
+Environment=TAIL_WINDOWS_COMMAND_TIMEOUT=900
+ExecStart=/usr/bin/flock --exclusive --wait 14400 /opt/logistics-sync-db/shared/logistics-pipeline.lock /opt/logistics-sync-db/venv/bin/python prefetch_ups_tail_tracking.py --full-refresh --window-days 90 --batch-size 10 --max-passes 3 --retry-delay 60
+ExecStartPost=-/opt/logistics-sync-db/venv/bin/python stop_windows_wake_task.py
+Restart=on-failure
+RestartSec=30min
+Nice=10
+CPUQuota=50%
+MemoryHigh=300M
+MemoryMax=500M
+TimeoutStartSec=8h
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,22 @@
+[Unit]
+Description=Multi-provider recent logistics sync to Feishu and PostgreSQL
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=datasync
+Group=datasync
+WorkingDirectory=/opt/logistics-sync-db/current
+EnvironmentFile=/opt/logistics-sync-db/shared/.env
+Environment=PYTHONUNBUFFERED=1
+Environment=TAIL_TRACKING_QUERY_POLICY=none
+ExecStart=/usr/bin/flock --exclusive --wait 14400 /opt/logistics-sync-db/shared/logistics-pipeline.lock /opt/logistics-sync-db/venv/bin/python sync_logistics_all.py --days 60
+Nice=10
+CPUQuota=80%
+MemoryHigh=600M
+MemoryMax=800M
+TimeoutStartSec=2h
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,37 @@
+[Unit]
+Description=Refresh AGL Amazon storage state (xvfb headful + 163 IMAP OTP)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=datasync
+Group=datasync
+WorkingDirectory=/opt/logistics-sync-db/current
+EnvironmentFile=/opt/logistics-sync-db/shared/.env
+Environment=PYTHONUNBUFFERED=1
+# Type=oneshot 下 systemd 的 Restart= 会被忽略（2026-11-27 实测 NRestarts=0），
+# 所以重试必须写在 ExecStart 里。Amazon 页面偶发 90s 超时通常来自 DNS 抖动
+# （www.agl.amazon.com 是 CNAME → frontier.amazon.com → cloudfront，偶发 A 记录
+# 解析失败），单次失败就整体退出会让 07:30 主同步拿不到 AGL 登录态。
+ExecStart=/bin/bash -c '\
+  for attempt in 1 2 3; do \
+    echo "=== AGL 登录尝试 $${attempt}/3 ==="; \
+    getent hosts www.agl.amazon.com >/dev/null 2>&1 \
+      || echo "警告: AGL 域名解析失败，仍继续尝试（Playwright 可能自行重试）"; \
+    if /usr/bin/xvfb-run -a -s "-screen 0 1920x1080x24" \
+         /opt/logistics-sync-db/venv/bin/python -u \
+         /opt/logistics-sync-db/current/agl_login.py --auto \
+         --state /opt/logistics-sync-db/shared/agl_storage_state.json \
+         --profile-dir /opt/logistics-sync-db/shared/agl_login_profile; then \
+      echo "AGL 登录成功（尝试 $${attempt}）"; exit 0; \
+    fi; \
+    echo "AGL 登录失败（尝试 $${attempt}）"; \
+    [ "$${attempt}" = "3" ] || sleep 120; \
+  done; \
+  echo "AGL 登录连续 3 次失败"; exit 1'
+Nice=10
+TimeoutStartSec=20min
+
+[Install]
+WantedBy=multi-user.target

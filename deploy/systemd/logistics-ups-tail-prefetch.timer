@@ -1,0 +1,12 @@
+[Unit]
+Description=Run UPS tail tracking prefetch nightly
+
+[Timer]
+OnCalendar=*-*-* 00:05:00 Asia/Shanghai
+AccuracySec=1min
+Persistent=false
+RandomizedDelaySec=0
+Unit=logistics-ups-tail-prefetch.service
+
+[Install]
+WantedBy=timers.target

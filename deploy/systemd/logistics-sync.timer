@@ -1,0 +1,11 @@
+[Unit]
+Description=Run 90-day Feishu and PostgreSQL logistics reconciliation at 08:00
+
+[Timer]
+OnCalendar=*-*-* 08:00:00 Asia/Shanghai
+Persistent=true
+AccuracySec=1min
+Unit=logistics-sync.service
+
+[Install]
+WantedBy=timers.target

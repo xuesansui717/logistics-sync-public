@@ -1,0 +1,12 @@
+[Unit]
+Description=Refresh AGL storage state before daily logistics syncs (06:40/15:40)
+
+[Timer]
+OnCalendar=*-*-* 06:40:00 Asia/Shanghai
+OnCalendar=*-*-* 15:40:00 Asia/Shanghai
+Persistent=true
+AccuracySec=1min
+Unit=logistics-agl-login.service
+
+[Install]
+WantedBy=timers.target

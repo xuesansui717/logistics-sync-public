@@ -1,0 +1,10 @@
+.env
+.agl/
+agl_storage_state*.json
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.bak
+.DS_Store
+*.log
